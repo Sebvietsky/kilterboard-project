@@ -94,7 +94,19 @@ async function main() {
   }
 
   console.log('Seeding admin user...');
-  const adminPassword = await bcrypt.hash('Admin123!@#1', 10);
+  // Le dépôt est public : en production, le mot de passe vient de
+  // l'environnement. Le défaut ne sert qu'à la base locale.
+  const isProduction = process.env.NODE_ENV === 'production';
+  const adminPlainPassword = process.env.ADMIN_PASSWORD ?? '';
+  if (isProduction && adminPlainPassword.length < 16) {
+    throw new Error(
+      'Set ADMIN_PASSWORD (at least 16 characters) in production',
+    );
+  }
+  const adminPassword = await bcrypt.hash(
+    adminPlainPassword || 'Admin123!@#1',
+    10,
+  );
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@kilterboard.com' },
     update: { passwordHash: adminPassword },
@@ -125,6 +137,13 @@ async function main() {
     });
   }
   console.log(`✅ ${tagsData.length} tags seeded`);
+
+  // Blocs de démonstration : pas en production, où les blocs viennent de
+  // Kilter (`db:import-climbs`) et des grimpeurs.
+  if (isProduction) {
+    console.log('✅ Seed completed (production: no demo boulders)');
+    return;
+  }
 
   console.log('Seeding boulders...');
   const holds = await prisma.hold.findMany({

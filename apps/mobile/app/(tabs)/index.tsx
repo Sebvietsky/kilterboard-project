@@ -24,10 +24,13 @@ export default function HomeScreen() {
         <Plus size={ICON_SIZE} color={colors.textOnPrimary} />
         <Text style={styles.createText}>Create a boulder</Text>
       </Pressable>
-      {/* Accès temporaire à l'essai BLE en salle, à supprimer avec l'écran. */}
-      <Pressable onPress={() => router.push('/ble-spike')}>
-        <Text style={styles.link}>BLE test</Text>
-      </Pressable>
+      {/* Essai BLE : outil de diagnostic, absent des builds de production
+          (TestFlight), où __DEV__ est faux. */}
+      {__DEV__ ? (
+        <Pressable onPress={() => router.push('/ble-spike')}>
+          <Text style={styles.link}>BLE test</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
