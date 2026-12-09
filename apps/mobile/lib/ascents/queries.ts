@@ -19,6 +19,7 @@ import { api } from '../api/client';
 import { boulderKeys } from '../boulders/keys';
 import type { PaginatedResponse } from '../boulders/types';
 import { sessionKeys } from '../sessions/keys';
+import { userKeys } from '../users/keys';
 import { ascentKeys } from './keys';
 
 export function useLogAscent() {
@@ -53,6 +54,10 @@ export function useLogAscent() {
       // Le serveur rattache l'ascension à la session active : la liste des
       // blocs de l'écran Session est périmée.
       queryClient.invalidateQueries({ queryKey: sessionKeys.all });
+      // Une ligne d'ascension de plus : le compteur « Ascents » du profil
+      // aussi. `all` et non `me` : son propre profil peut aussi être en cache
+      // sous son username.
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
     },
   });
 }
