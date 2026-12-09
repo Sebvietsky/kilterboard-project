@@ -4,14 +4,12 @@ import {
   Get,
   ParseIntPipe,
   Post,
-  UseGuards,
   Param,
   Patch,
   Delete,
   HttpCode,
   Query,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { PlaylistsService } from './playlists.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { CreatePlaylistDto } from './dto/create-playlist.dto';
@@ -29,7 +27,6 @@ import {
   AddOrRemoveBoulderResponseDto,
 } from './dto/add-boulder.dto';
 
-@UseGuards(JwtAuthGuard)
 @Controller('playlists')
 export class PlaylistsController {
   constructor(private readonly playlistService: PlaylistsService) {}

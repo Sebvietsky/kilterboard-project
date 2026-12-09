@@ -8,7 +8,6 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { AdminService } from './admin.service';
 import { AdminQueryDto } from './dto/admin-query.dto';
@@ -20,7 +19,7 @@ import {
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../generated/prisma/enums';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(RolesGuard)
 @Roles(Role.ADMIN)
 @Controller('admin')
 export class AdminController {

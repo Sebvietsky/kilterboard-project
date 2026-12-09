@@ -37,14 +37,19 @@ export type AuthContextValue = {
   user: User | null;
   accessToken: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (
-    email: string,
-    password: string,
-    username: string,
-  ) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   // Relance le démarrage depuis l'état `offline`.
   retry: () => void;
   // Remplace l'identité après une modification du compte (PATCH /users/me).
   updateUser: (user: User) => void;
+};
+
+// Inscription sur invitation (décision du 2026-12-09) : le code reçu de
+// l'admin, valable 48 h pour cet email.
+export type RegisterInput = {
+  email: string;
+  password: string;
+  username: string;
+  inviteCode: string;
 };

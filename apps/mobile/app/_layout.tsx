@@ -188,6 +188,10 @@ function RootNavigation() {
           name="ascents"
           options={{ ...DETAIL_HEADER, title: 'Ascents' }}
         />
+        <Stack.Screen
+          name="invitations"
+          options={{ ...EDITOR_HEADER, title: 'Invitations' }}
+        />
         {/* Essai BLE jetable, à supprimer avec l'écran. */}
         <Stack.Screen
           name="ble-spike"

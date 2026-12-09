@@ -11,6 +11,9 @@ import { AdminModule } from './admin/admin.module';
 import { GradesModule } from './grades/grades.module';
 import { BoardsModule } from './boards/boards.module';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { InvitationsModule } from './invitations/invitations.module';
 import { validateEnv } from './config/env.validation';
 
 @Module({
@@ -35,8 +38,10 @@ import { validateEnv } from './config/env.validation';
     AdminModule,
     GradesModule,
     BoardsModule,
+    InvitationsModule,
   ],
   controllers: [],
-  providers: [],
+  // App privée : chaque route exige un token, sauf @Public().
+  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AppModule {}
