@@ -2,7 +2,7 @@
   "expo": {
     "name": "Beta",
     "slug": "kilterboard",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "kilterboard",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

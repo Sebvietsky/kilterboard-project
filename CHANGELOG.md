@@ -6,7 +6,38 @@ versions selon [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-09
+
+Première version déployée (API sur Railway), pour des amis choisis.
+
+### Ajouts
+
+- **Board Kilter en Bluetooth** : connexion à la board depuis Home, ampoule
+  pour allumer un bloc, mode « suivre » qui affiche chaque bloc ouvert.
+- **Données Kilter** : matériel (prises, LED, tailles) et plus de 17 000
+  blocs importés des snapshots publics de boardsesh, avec leurs statistiques.
+  Image réelle de la board et couleurs des prises de l'app Kilter.
+- **Inclinaison** : un même bloc à une autre inclinaison est un autre bloc
+  (ascensions, likes, playlists, cotation). Explore toujours à une
+  inclinaison, 40° par défaut.
+- **Cotation communautaire** : médiane des grades ressentis à partir de 5
+  votes, sinon cotation de départ (créateur ou Kilter). Échelle Font ou V au
+  choix.
+- **Création de bloc** : brouillons (45 prises, 2 départs et 2 fins au plus,
+  3 tags), publication, mes blocs sur le profil.
+- **Bibliothèque** : favoris (Liked), playlists, brouillons, historique des
+  ascensions et des sessions, swipe entre les blocs.
+- **Retours des grimpeurs** : bug ou idée envoyés depuis l'app, avec les
+  derniers écrans et erreurs.
+- **App sur invitation** : inscription avec un code de 48 h créé par
+  l'admin ; toutes les routes exigent un compte.
+- **Production** : environnement vérifié au démarrage, mot de passe admin
+  par variable d'environnement, déploiement Railway.
+- **Identité** : l'app s'appelle Beta, avec son logo.
+
 ### Changements
+
+- **Expo SDK 58** et development build iOS (SDK 55 auparavant).
 
 - **Journal de session** : nouvelle table `session_entries`, une ligne par
   passage sur un bloc pendant une session. Un même bloc peut ainsi figurer
