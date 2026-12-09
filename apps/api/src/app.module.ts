@@ -11,11 +11,13 @@ import { AdminModule } from './admin/admin.module';
 import { GradesModule } from './grades/grades.module';
 import { BoardsModule } from './boards/boards.module';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { validateEnv } from './config/env.validation';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
     }),
     ThrottlerModule.forRoot([
       {
