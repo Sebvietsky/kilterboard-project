@@ -10,6 +10,7 @@ import { PlaylistsModule } from './playlists/playlists.module';
 import { AdminModule } from './admin/admin.module';
 import { GradesModule } from './grades/grades.module';
 import { BoardsModule } from './boards/boards.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv } from './config/env.validation';
 
@@ -35,6 +36,7 @@ import { validateEnv } from './config/env.validation';
     AdminModule,
     GradesModule,
     BoardsModule,
+    FeedbackModule,
   ],
   controllers: [],
   providers: [],

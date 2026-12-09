@@ -58,13 +58,34 @@ describe('UsersService', () => {
       await service.getMe(me);
 
       const [arg] = prismaMock.user.findUnique.mock.calls[0] as [
-        { include: { _count: { select: Record<string, boolean> } } },
+        { include: { _count: { select: Record<string, unknown> } } },
       ];
-      expect(arg.include._count.select).toEqual({
-        followedBy: true,
-        follows: true,
-        boulders: true,
-        ascents: true,
+      expect(Object.keys(arg.include._count.select).sort()).toEqual([
+        'ascents',
+        'boulders',
+        'followedBy',
+        'follows',
+      ]);
+    });
+
+    // Un brouillon n'existe que pour son créateur (B4) : le compter
+    // trahirait son existence sur le profil public, et gonflerait le sien.
+    it.each([
+      ['getMe', (s: UsersService) => s.getMe(me)],
+      ['getPublicProfile', (s: UsersService) => s.getPublicProfile('seb', me)],
+    ])('%s : le compteur de blocs ignore les brouillons', async (_, call) => {
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: me,
+        isPublic: true,
+      });
+
+      await call(service);
+
+      const [arg] = prismaMock.user.findUnique.mock.calls[0] as [
+        { include: { _count: { select: { boulders: unknown } } } },
+      ];
+      expect(arg.include._count.select.boulders).toEqual({
+        where: { status: { not: BoulderStatus.DRAFT } },
       });
     });
 
