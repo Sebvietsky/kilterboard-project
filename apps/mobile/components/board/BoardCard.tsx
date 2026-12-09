@@ -28,7 +28,7 @@ const ICON_SIZE = spacing.xl - spacing.xs;
 
 const UNAVAILABLE_MESSAGES: Record<BluetoothUnavailableReason, string> = {
   poweredOff: 'Turn on Bluetooth to find your board.',
-  unauthorized: 'Allow Bluetooth for KilterBoard in Settings.',
+  unauthorized: 'Allow Bluetooth for Beta in Settings.',
   unsupported: "This device doesn't support Bluetooth.",
 };
 

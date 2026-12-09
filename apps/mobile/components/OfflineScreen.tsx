@@ -11,7 +11,7 @@ type Props = {
 export default function OfflineScreen({ onRetry }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Kilterboard</Text>
+      <Text style={styles.title}>Beta</Text>
       <Text style={styles.message}>Couldn&apos;t reach the server.</Text>
       <Pressable
         onPress={onRetry}
