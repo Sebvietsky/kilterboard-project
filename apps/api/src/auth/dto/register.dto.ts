@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsNotEmpty,
   IsString,
   Matches,
   MaxLength,
@@ -26,4 +27,11 @@ export class RegisterDto {
       'Password must contain at least one uppercase, lowercase, number and special character',
   })
   password!: string;
+
+  // Code reçu de l'admin (décision du 2026-12-09) : l'app est sur invitation.
+  // Casse et tirets indifférents, la normalisation est faite par le service.
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  inviteCode!: string;
 }

@@ -32,6 +32,20 @@ Machine : Xcode 27.1 (iOS SDK 27.1), iPhone 15 sous iOS 27. CocoaPods 1.17.0 ins
 - Après une mise à jour des dépendances : redémarrer Metro avec `--clear`.
 - Signature gratuite : l'app expire au bout de 7 jours, il faut alors recompiler.
 
+## Recompiler après expiration (signature gratuite, 7 jours)
+
+`expo run:ios` échoue à la signature quand le profil a expiré. Depuis `apps/mobile/ios`, iPhone branché **et déverrouillé** (sinon : « needs to be unlocked to enable development services ») :
+
+```sh
+xcodebuild -workspace KilterBoard.xcworkspace -scheme KilterBoard -configuration Debug \
+  -destination 'id=00008120-000A6C503E72201E' -derivedDataPath build \
+  -allowProvisioningUpdates build
+xcrun devicectl device install app --device 00008120-000A6C503E72201E \
+  build/Build/Products/Debug-iphoneos/KilterBoard.app
+```
+
+L'id est celui de l'iPhone 15 de Seb (`xcrun devicectl list devices`). Au premier lancement : Réglages → Général → VPN et gestion de l'appareil → faire confiance au profil.
+
 ## Build iOS sur iPhone physique — reporté le 2026-07-30
 
 - `brew install cocoapods` (absent de la machine).

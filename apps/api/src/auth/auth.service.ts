@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   ConflictException,
   UnauthorizedException,
@@ -11,6 +12,14 @@ import { TokenService } from './token.service';
 import { AuthTokens } from '../common/interfaces/auth-tokens.interface';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { User } from '../generated/prisma/client';
+import {
+  hashInvitationCode,
+  normalizeEmail,
+} from '../invitations/invitation-code';
+
+// Même message pour un code inconnu, expiré, utilisé ou donné à un autre
+// email : le distinguer aiderait qui essaie des codes.
+export const INVALID_INVITATION_MESSAGE = 'Invalid or expired invitation code.';
 
 @Injectable()
 export class AuthService {
@@ -19,9 +28,25 @@ export class AuthService {
     private tokenService: TokenService,
   ) {}
 
+  // Inscription sur invitation (décision du 2026-12-09). Le code se vérifie
+  // avant les doublons : sans code valide, on n'apprend même pas qu'un compte
+  // existe.
   async register(
     dto: RegisterDto,
   ): Promise<{ success: true; message: string }> {
+    const invitation = await this.prisma.invitation.findFirst({
+      where: {
+        codeHash: hashInvitationCode(dto.inviteCode),
+        email: normalizeEmail(dto.email),
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      select: { id: true },
+    });
+    if (!invitation) {
+      throw new BadRequestException(INVALID_INVITATION_MESSAGE);
+    }
+
     const existingUser: User | null = await this.prisma.user.findFirst({
       where: {
         OR: [{ email: dto.email }, { username: dto.username }],
@@ -35,12 +60,25 @@ export class AuthService {
     }
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    await this.prisma.user.create({
-      data: {
-        username: dto.username,
-        email: dto.email,
-        passwordHash,
-      },
+    // Compte et code consommé ensemble. L'écriture est conditionnée à
+    // `usedAt: null` : de deux inscriptions simultanées avec le même code,
+    // une seule passe, l'autre annule son compte.
+    await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          username: dto.username,
+          email: dto.email,
+          passwordHash,
+        },
+        select: { id: true },
+      });
+      const { count } = await tx.invitation.updateMany({
+        where: { id: invitation.id, usedAt: null },
+        data: { usedAt: new Date(), usedById: user.id },
+      });
+      if (count !== 1) {
+        throw new BadRequestException(INVALID_INVITATION_MESSAGE);
+      }
     });
 
     return { success: true, message: 'Account created successfully' };

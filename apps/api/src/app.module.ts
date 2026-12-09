@@ -10,12 +10,18 @@ import { PlaylistsModule } from './playlists/playlists.module';
 import { AdminModule } from './admin/admin.module';
 import { GradesModule } from './grades/grades.module';
 import { BoardsModule } from './boards/boards.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { InvitationsModule } from './invitations/invitations.module';
+import { validateEnv } from './config/env.validation';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnv,
     }),
     ThrottlerModule.forRoot([
       {
@@ -33,8 +39,11 @@ import { ThrottlerModule } from '@nestjs/throttler';
     AdminModule,
     GradesModule,
     BoardsModule,
+    FeedbackModule,
+    InvitationsModule,
   ],
   controllers: [],
-  providers: [],
+  // App privée : chaque route exige un token, sauf @Public().
+  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AppModule {}

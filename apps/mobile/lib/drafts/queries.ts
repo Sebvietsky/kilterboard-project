@@ -81,6 +81,8 @@ export function usePublishDraft() {
       // Le bloc publié entre dans Explore et dans mes blocs du profil.
       queryClient.invalidateQueries({ queryKey: boulderKeys.lists() });
       queryClient.invalidateQueries({ queryKey: boulderKeys.mine() });
+      // Et dans le compteur « Boulders » du profil, qui ignore les brouillons.
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
     },
   });
 }

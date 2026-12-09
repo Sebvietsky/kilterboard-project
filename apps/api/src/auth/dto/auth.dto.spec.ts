@@ -31,7 +31,20 @@ describe('RegisterDto', () => {
     username: 'test_user-15',
     email: 'climber@example.com',
     password: 'Crimp-Sloper42',
+    inviteCode: 'K7QM-3XPA',
   };
+
+  // Décision du 2026-12-09 : l'app est sur invitation.
+  it('refuse une inscription sans code d’invitation', async () => {
+    const withoutCode: Record<string, unknown> = { ...valid };
+    delete withoutCode.inviteCode;
+    await expect(rejectedFields(RegisterDto, withoutCode)).resolves.toEqual([
+      'inviteCode',
+    ]);
+    await expect(
+      rejectedFields(RegisterDto, { ...valid, inviteCode: '' }),
+    ).resolves.toEqual(['inviteCode']);
+  });
 
   it('accepte une inscription valide', async () => {
     await expect(rejectedFields(RegisterDto, valid)).resolves.toEqual([]);

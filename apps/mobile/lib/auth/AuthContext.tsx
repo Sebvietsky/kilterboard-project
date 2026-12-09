@@ -10,7 +10,13 @@ import {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authStorage } from './storage';
-import type { AuthContextValue, AuthStatus, AuthTokens, User } from './types';
+import type {
+  AuthContextValue,
+  AuthStatus,
+  AuthTokens,
+  RegisterInput,
+  User,
+} from './types';
 import { request } from '../api/request';
 import { configureAuthBridge, type RefreshResult } from '../api/authBridge';
 import { extractApiErrorMessage, NetworkError } from '../api/errors';
@@ -79,11 +85,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated');
   }
 
-  async function register(email: string, password: string, username: string) {
+  async function register({
+    email,
+    password,
+    username,
+    inviteCode,
+  }: RegisterInput) {
     const res = await request('/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, username }),
+      body: JSON.stringify({ email, password, username, inviteCode }),
     });
 
     if (!res.ok) {

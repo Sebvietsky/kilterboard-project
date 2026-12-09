@@ -21,12 +21,15 @@ export class UsersService {
   // Les compteurs sont ceux exposés par getPublicProfile : sans eux, un
   // utilisateur verrait des statistiques sur le profil des autres mais pas sur
   // le sien. Une seule forme de profil, quel que soit celui qu'on regarde.
+  // Les brouillons ne comptent pas : sur le profil d'un autre, ils
+  // trahiraient des blocs qui n'existent que pour leur créateur (B4).
+  // `not: DRAFT` plutôt que `PUBLIC` : un futur statut publié comptera.
   private readonly profileCounts = {
     _count: {
       select: {
         followedBy: true,
         follows: true,
-        boulders: true,
+        boulders: { where: { status: { not: BoulderStatus.DRAFT } } },
         ascents: true,
       },
     },

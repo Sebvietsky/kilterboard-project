@@ -15,6 +15,14 @@ async function bootstrap(): Promise<void> {
   const isDev: boolean =
     configService.get<string>('NODE_ENV') === 'development';
 
+  // Derrière le proxy de l'hébergeur, toutes les requêtes arrivent de son IP :
+  // le throttle (login 5/min) serait partagé par tous les utilisateurs. Un
+  // seul saut de confiance : l'IP du client est la dernière ajoutée à
+  // X-Forwarded-For par le proxy, les précédentes sont falsifiables.
+  if (!isDev) {
+    app.set('trust proxy', 1);
+  }
+
   app.enableCors({
     origin: isDev ? '*' : process.env.ALLOWED_ORIGIN, // En dev on accepte tout
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'],

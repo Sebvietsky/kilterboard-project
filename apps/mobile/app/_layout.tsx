@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { colors } from '@/constants/theme';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -29,6 +29,7 @@ import { BleManagerContext } from '@/lib/board/BleManagerContext';
 import { createBleConnection } from '@/lib/board/bleConnection';
 import { createLazyBleManager } from '@/lib/board/lazyBleManager';
 import { createSimulatedConnection } from '@/lib/board/simulatedConnection';
+import { recordScreen } from '@/lib/diagnostics/recent';
 import {
   IS_SIMULATED_CONNECTION,
   useBoardStore,
@@ -134,6 +135,7 @@ export default function RootLayout() {
 
 function RootNavigation() {
   const { status, retry } = useAuth(); // OK, on est dans AuthProvider
+  const pathname = usePathname();
   const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_700Bold,
     BricolageGrotesque_800ExtraBold,
@@ -155,6 +157,11 @@ function RootNavigation() {
       SplashScreen.hideAsync(); // fonts résolues (succès ou échec) → on lâche le splash natif
     }
   }, [fontsLoaded, fontError]);
+
+  // Derniers écrans visités, joints à un retour (bug ou idée).
+  useEffect(() => {
+    recordScreen(pathname);
+  }, [pathname]);
 
   // Après tous les hooks (l'ordre des hooks doit rester inconditionnel).
   // Deux portes empilées : fonts (splash natif) PUIS auth (splash custom,
@@ -187,6 +194,14 @@ function RootNavigation() {
         <Stack.Screen
           name="ascents"
           options={{ ...DETAIL_HEADER, title: 'Ascents' }}
+        />
+        <Stack.Screen
+          name="feedback"
+          options={{ ...EDITOR_HEADER, title: 'Send feedback' }}
+        />
+        <Stack.Screen
+          name="invitations"
+          options={{ ...EDITOR_HEADER, title: 'Invitations' }}
         />
         {/* Essai BLE jetable, à supprimer avec l'écran. */}
         <Stack.Screen

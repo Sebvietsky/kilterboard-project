@@ -10,6 +10,11 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  // Comptes test_user_N au mot de passe public (dépôt public) : jamais en
+  // production.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('seed-dev refuses to run with NODE_ENV=production');
+  }
   console.log('🌱 Starting dev seed...');
 
   // Récupérer les données de référence existantes
