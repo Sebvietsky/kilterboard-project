@@ -174,6 +174,20 @@ export function ProfileView({ username }: { username?: string }) {
               </Text>
             </Pressable>
 
+            {/* Invitations : l'admin seul crée les codes d'inscription. L'API
+                refuse aussi les autres (403), le bouton ne fait que suivre. */}
+            {currentUser?.role === 'ADMIN' && (
+              <Pressable
+                onPress={() => router.push('/invitations')}
+                style={({ pressed }) => [
+                  styles.button,
+                  pressed && styles.buttonPressed,
+                ]}
+              >
+                <Text style={styles.buttonText}>Invitations</Text>
+              </Pressable>
+            )}
+
             <Pressable
               onPress={() => router.push('/feedback')}
               style={({ pressed }) => [

@@ -10,7 +10,6 @@ import {
   Post,
   Put,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { BouldersService } from './boulders.service';
 import { FilterBoulderDto } from './dto/filter-boulders.dto';
@@ -26,7 +25,6 @@ import {
   LikedBoulderDto,
   PublicNoteDto,
 } from './dto/boulder-response.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { type JwtPayload } from '../common/interfaces/auth-payload.interface';
 import { PaginatedResponse } from '../common/interfaces/paginated-response.interface';
@@ -43,7 +41,6 @@ export class BouldersController {
     return this.boulderService.findAll(filters);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post()
   @HttpCode(201)
   async createDraft(
@@ -54,7 +51,6 @@ export class BouldersController {
   }
 
   // Avant `:id` : sinon « drafts » serait lu comme un id (400 de ParseIntPipe).
-  @UseGuards(JwtAuthGuard)
   @Get('drafts')
   async findMyDrafts(
     @CurrentUser() user: JwtPayload,
@@ -62,7 +58,6 @@ export class BouldersController {
     return this.boulderService.findMyDrafts(user.userId);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('drafts/:id')
   async findMyDraft(
     @Param('id', ParseIntPipe) id: number,
@@ -71,7 +66,6 @@ export class BouldersController {
     return this.boulderService.findMyDraft(user.userId, id);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('likes/me')
   async findMyLikes(
     @CurrentUser() user: JwtPayload,
@@ -93,7 +87,6 @@ export class BouldersController {
     return this.boulderService.findComments(id);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   @HttpCode(200)
   async updateDraft(
@@ -104,7 +97,6 @@ export class BouldersController {
     return this.boulderService.updateDraft(user.userId, id, dto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(204)
   async deleteDraft(
@@ -114,7 +106,6 @@ export class BouldersController {
     return this.boulderService.deleteDraft(user.userId, id);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Patch(':id/publish')
   @HttpCode(200)
   async publishBoulder(
@@ -124,7 +115,6 @@ export class BouldersController {
     return this.boulderService.publishBoulder(id, user.userId);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get(':id/like')
   async isLiked(
     @Param('id', ParseIntPipe) id: number,
@@ -134,7 +124,6 @@ export class BouldersController {
     return this.boulderService.isLiked(user.userId, id, query.angle);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Put(':id/like')
   @HttpCode(200)
   async like(
@@ -145,7 +134,6 @@ export class BouldersController {
     return this.boulderService.like(user.userId, id, query.angle);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(':id/like')
   @HttpCode(204)
   async unlike(

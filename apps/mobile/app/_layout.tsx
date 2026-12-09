@@ -199,6 +199,10 @@ function RootNavigation() {
           name="feedback"
           options={{ ...EDITOR_HEADER, title: 'Send feedback' }}
         />
+        <Stack.Screen
+          name="invitations"
+          options={{ ...EDITOR_HEADER, title: 'Invitations' }}
+        />
         {/* Essai BLE jetable, à supprimer avec l'écran. */}
         <Stack.Screen
           name="ble-spike"

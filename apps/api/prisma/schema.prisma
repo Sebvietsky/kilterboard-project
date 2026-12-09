@@ -70,6 +70,10 @@ model User {
   refreshTokens RefreshToken[]
   feedback      Feedback[]
 
+  // Inscription sur invitation (décision du 2026-12-09)
+  invitationsCreated Invitation[] @relation("InvitationsCreated")
+  invitation         Invitation?  @relation("InvitationUsed")
+
   @@map("users")
 }
 
@@ -681,6 +685,29 @@ enum AscentStatus {
   SENT // Réussi après plusieurs essais
   PROJECT // En cours, pas encore réussi
   REPEAT // Re-grimpe d'un bloc déjà envoyé
+}
+
+// Invitation à s'inscrire (décision du 2026-12-09) : l'app est réservée à des
+// amis choisis. L'admin crée un code pour un email, valable 48 h, à usage
+// unique ; l'inscription exige le code et cet email. Seule l'empreinte du
+// code est stockée : la table lue ne donne aucun code utilisable.
+model Invitation {
+  id          Int       @id @default(autoincrement())
+  // En minuscules : comparé à l'email de l'inscription, lui aussi abaissé.
+  email       String    @db.VarChar(255)
+  // SHA-256 hexadécimal du code normalisé (majuscules, sans tiret).
+  codeHash    String    @unique @map("code_hash") @db.Char(64)
+  // Null : créée par le script `db:invite` (premier compte), ou admin supprimé.
+  createdById Int?      @map("created_by_id")
+  createdBy   User?     @relation("InvitationsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  usedAt      DateTime? @map("used_at") @db.Timestamptz
+  usedById    Int?      @unique @map("used_by_id")
+  usedBy      User?     @relation("InvitationUsed", fields: [usedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([email])
+  @@map("invitations")
 }
 
 // Retour d'un grimpeur envoyé depuis l'app (décisions du 2026-12-09) : un
