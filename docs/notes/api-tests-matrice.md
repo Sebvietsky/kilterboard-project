@@ -81,6 +81,7 @@ Abréviations :
 | Profil public sans email, rôle ni hash | DEC 07-30 | S | us › n'expose ni l'email, ni le rôle, ni le hash | M44 tuée | — |
 | Profil privé : 403, sauf pour soi | code | S | us › getPublicProfile | M45 tuée | — |
 | Pas de suivi de soi-même ni en double | code | S | us › follow | M46 tuée | — |
+| Compteur de blocs du profil (le sien et celui des autres) : brouillons exclus | Seb 2026-12-09 | S | us › le compteur de blocs ignore les brouillons (getMe, getPublicProfile) | E08 tuée (2026-12-09) | — |
 | Projets = ascensions PROJECT de l'utilisateur | code | S | us › getMyProjects | M47 tuée | — |
 
 ## Catalogue, favoris, playlists, admin
