@@ -15,14 +15,17 @@ import {
 } from './kilter-snapshot';
 
 /**
- * Importe le matériel Kilter (layout, tailles, prises, LED) depuis le catalogue
+ * Importe le matériel Kilter (layout, tailles, prises, LED, chemins des images
+ * de chaque set) depuis le catalogue
  * public de boardsesh (`docs/notes/kilter-data.md`).
  *
  * Le catalogue n'est pas commité (droits Kilter) : le script le télécharge par
  * le manifeste, ou lit un fichier déjà téléchargé passé en argument. À lancer
  * avant `db:seed`, dont les blocs désignent des prises du catalogue.
  *
- * Idempotent : relancer ajoute ce qui manque et ne modifie pas l'existant.
+ * Idempotent : relancer ajoute ce qui manque et ne modifie pas l'existant,
+ * sauf le chemin des images, repris du snapshot. Les fichiers des images se
+ * téléchargent ensuite par `db:import-board-images`.
  *
  * `pnpm --filter api db:import-catalog [chemin/vers/catalog.db]`
  */
@@ -72,6 +75,8 @@ type Size = {
   edgeTop: number;
   // Position LED par trou Kilter
   leds: Map<number, number>;
+  // Image de chaque set à cette taille (chemin dans le catalogue Kilter).
+  images: { set: HoldSet; kilterPath: string }[];
 };
 
 function readCatalog(path: string): { placements: Placement[]; sizes: Size[] } {
@@ -136,6 +141,20 @@ function readCatalog(path: string): { placements: Placement[]; sizes: Size[] } {
         leds.set(holeId, int(led, 'position'));
       }
 
+      const images = db
+        .prepare(
+          `SELECT set_id, image_filename FROM board_product_sizes_layouts_sets
+           WHERE board_type = ? AND product_size_id = ? AND layout_id = ?
+           ORDER BY set_id`,
+        )
+        .all(BOARD_TYPE, sizeId, KILTER_LAYOUT_ID)
+        .flatMap((image) => {
+          // Un set que notre modèle ne connaît pas n'a pas de prise en base :
+          // son image n'aurait rien à montrer.
+          const set = HOLD_SETS[int(image, 'set_id')];
+          return set ? [{ set, kilterPath: str(image, 'image_filename') }] : [];
+        });
+
       return {
         kilterSizeId: sizeId,
         name: str(row, 'name'),
@@ -144,6 +163,7 @@ function readCatalog(path: string): { placements: Placement[]; sizes: Size[] } {
         edgeBottom: int(row, 'edge_bottom'),
         edgeTop: int(row, 'edge_top'),
         leds,
+        images,
       };
     });
 
@@ -200,7 +220,7 @@ async function importCatalog(
     holdIdByHole.set(p.holeId, holdId);
   }
 
-  for (const { leds, ...sizeData } of catalog.sizes) {
+  for (const { leds, images, ...sizeData } of catalog.sizes) {
     const size = await prisma.boardSize.upsert({
       where: {
         layoutId_kilterSizeId: {
@@ -224,6 +244,16 @@ async function importCatalog(
     console.log(
       `✅ ${size.name} : ${created.count} LEDs created (${leds.size} in catalog)`,
     );
+
+    // Upsert : un chemin changé dans un nouveau snapshot remplace l'ancien.
+    for (const image of images) {
+      await prisma.boardSizeImage.upsert({
+        where: { sizeId_set: { sizeId: size.id, set: image.set } },
+        update: { kilterPath: image.kilterPath },
+        create: { sizeId: size.id, ...image },
+      });
+    }
+    console.log(`✅ ${size.name} : ${images.length} set images`);
   }
 }
 

@@ -127,10 +127,27 @@ model BoardSize {
 
   leds   HoldLed[]
   boards Board[]
+  images BoardSizeImage[]
 
   @@unique([layoutId, kilterSizeId])
   @@unique([layoutId, name])
   @@map("board_sizes")
+}
+
+// Image d'un set de prises à une taille (`board_product_sizes_layouts_sets`
+// du catalogue Kilter) : les formes réelles des prises, cadrées exactement sur
+// le cadre de la taille. Les sets ne se chevauchent pas : l'app superpose
+// leurs images. Le fichier, hors dépôt, est téléchargé par
+// `db:import-board-images` et servi par l'API.
+model BoardSizeImage {
+  size       BoardSize @relation(fields: [sizeId], references: [id], onDelete: Cascade)
+  sizeId     Int       @map("size_id")
+  set        HoldSet
+  // Chemin dans le catalogue Kilter (`product_sizes_layouts_sets/45-1.png`).
+  kilterPath String    @map("kilter_path") @db.VarChar(100)
+
+  @@id([sizeId, set])
+  @@map("board_size_images")
 }
 
 // Installation physique d'une planche dans une salle ou chez un particulier.

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { boardImageUrl } from './board-images';
 import {
   BoardSizeDto,
   BoardSizeSummaryDto,
@@ -33,18 +34,27 @@ export class BoardsService {
             hold: { select: { id: true, holdCode: true, x: true, y: true } },
           },
         },
+        images: {
+          orderBy: { set: 'asc' },
+          select: { set: true, kilterPath: true },
+        },
       },
     });
     if (!size) {
       throw new NotFoundException('Board size not found');
     }
 
-    const { leds, ...frame } = size;
+    const { leds, images, ...frame } = size;
     return {
       ...frame,
       holds: leds.map(({ position, hold }) => ({
         ...hold,
         ledPosition: position,
+      })),
+      // Le chemin Kilter devient celui où l'API sert le fichier.
+      images: images.map(({ set, kilterPath }) => ({
+        set,
+        url: boardImageUrl(kilterPath),
       })),
     };
   }

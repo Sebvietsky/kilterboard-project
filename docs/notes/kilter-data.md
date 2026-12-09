@@ -54,6 +54,13 @@ Snapshot du 2026-11-05, Kilter Original (layout 1) : 388 554 blocs, 378 658 lign
 - Volume selon le nombre de grimpeurs à une inclinaison ≥ 20° : ≥ 1 → 134 833 blocs, ≥ 5 → 54 139, ≥ 20 → 16 925, ≥ 100 → 5 407.
 - **Import (décisions du 2026-11-06)** : ≥ 20 grimpeurs ; inclinaisons 20 à 70° seulement ; créateur = compte système `kilter`, pseudo dans `boulders.setter_name` ; cotation de départ à chaque inclinaison cotée (`boulder_angles.base_grade_id`, `display_difficulty` arrondi) ; statistiques brutes dans `kilter_angle_stats` ; inclinaison de référence = celle du setter si elle est cotée, sinon la plus grimpée. Résultat : 16 301 blocs, 300 écartés (taille 221, prise ou rôle inconnu 77, prise en double 1, sans cotation 1), en 20 s.
 
+## Images des sets (`board_product_sizes_layouts_sets`), relevé le 2026-12-07
+
+- Une image par taille, layout et set : `image_filename`. Taille 10 : `product_sizes_layouts_sets/45-1.png` (Bolt Ons), `46-1.png` (Screw Ons). PNG 1080 x 1170, niveaux de gris avec transparence : les formes réelles des prises.
+- Cadrage exact sur le cadre de la taille (144 x 156 unités, même ratio) : les 476 prises de la base, placées par `toPosition`, tombent au centre de leur forme sur les deux images (vérifié par superposition).
+- `api.kilterboardapp.com` redirige vers une page de vente du domaine. Source : le dépôt public de boardsesh (`packages/web/public/images/kilter/`). L'image du cadre (`product_sizes/10-transparent.png`) n'y est pas.
+- Chemins importés par `db:import-catalog` (`board_size_images`), fichiers téléchargés par `db:import-board-images` dans `apps/api/storage/board-images` (hors dépôt), servis par l'API sous `/board-images/`. Usage privé, réservé aux amis de Seb (2026-12-07).
+
 ## Encore à faire
 
 - ~~Identifier la taille exacte de la board de Seb.~~ **Confirmée le 2026-10-23 : 12 x 12 with kickboard (id 10, 476 LED)**, par l'essai BLE en salle (motif des 4 coins et du centre, `docs/notes/ble-essai-salle.md`).

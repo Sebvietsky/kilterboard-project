@@ -1,3 +1,5 @@
+import { HoldSet } from '../../generated/prisma/client';
+
 export class BoardSizeSummaryDto {
   id!: number;
   name!: string;
@@ -15,6 +17,15 @@ export class BoardSizeHoldDto {
   ledPosition!: number;
 }
 
+// Image d'un set de prises, cadrée exactement sur le cadre de la taille : le
+// client superpose celles de tous les sets, puis place les prises par leurs
+// coordonnées, sans calage.
+export class BoardSizeImageDto {
+  set!: HoldSet;
+  // Chemin relatif à l'URL de l'API (`/board-images/45-1.png`).
+  url!: string;
+}
+
 export class BoardSizeDto {
   id!: number;
   name!: string;
@@ -24,4 +35,5 @@ export class BoardSizeDto {
   edgeBottom!: number;
   edgeTop!: number;
   holds!: BoardSizeHoldDto[];
+  images!: BoardSizeImageDto[];
 }

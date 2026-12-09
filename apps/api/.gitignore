@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# Images Kilter téléchargées (db:import-board-images) : droits Kilter, jamais commitées
+/storage
+
 # Logs
 logs
 *.log

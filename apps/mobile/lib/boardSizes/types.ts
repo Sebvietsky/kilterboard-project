@@ -13,6 +13,13 @@ export interface BoardSizeHold {
   ledPosition: number;
 }
 
+// Image d'un set de prises (formes réelles), cadrée exactement sur le cadre
+// de la taille. `url` est relative à l'API.
+export interface BoardSizeImage {
+  set: 'BOLT_ONS' | 'SCREW_ONS'; // = enum Prisma HoldSet
+  url: string;
+}
+
 export interface BoardSize {
   id: number;
   name: string;
@@ -21,4 +28,5 @@ export interface BoardSize {
   edgeBottom: number;
   edgeTop: number;
   holds: BoardSizeHold[];
+  images: BoardSizeImage[];
 }

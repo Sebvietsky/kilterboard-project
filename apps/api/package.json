@@ -25,6 +25,7 @@
     "db:generate": "npx prisma generate",
     "db:import-catalog": "npx tsx prisma/import-catalog.ts",
     "db:import-climbs": "npx tsx prisma/import-climbs.ts",
+    "db:import-board-images": "npx tsx prisma/import-board-images.ts",
     "db:seed": "npx prisma db seed",
     "db:seed:dev": "npx tsx prisma/seed-dev.ts",
     "db:recompute-grades": "npx tsx prisma/recompute-angle-grades.ts",
