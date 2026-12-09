@@ -9,13 +9,11 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { AscentsService } from './ascents.service';
 import { CreateAscentDto } from './dto/create-ascent.dto';
 import { UpdateAscentDto } from './dto/update-ascent.dto';
 import { CreateNoteDto } from './dto/create-note.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { type JwtPayload } from '../common/interfaces/auth-payload.interface';
 import {
@@ -28,7 +26,6 @@ import {
 import { PaginatedResponse } from '../common/interfaces/paginated-response.interface';
 import { FilterAscentDto } from './dto/filter-ascent.dto';
 
-@UseGuards(JwtAuthGuard)
 @Controller('ascents')
 export class AscentsController {
   constructor(private readonly ascentsService: AscentsService) {}

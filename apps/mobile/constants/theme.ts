@@ -28,7 +28,16 @@ const palette = {
   coralLine: '#FF9A83',
   coralInk: '#C2452F',
   skyDots: 'rgba(157, 184, 255, 0.22)',
+  goldDots: 'rgba(255, 209, 102, 0.22)',
+  coralDots: 'rgba(255, 107, 87, 0.22)',
   inkOverlay: 'rgba(20, 30, 54, 0.5)',
+  // Couleurs d'écran des rôles de prise de l'app Kilter
+  // (`board_placement_roles.screen_color`, relevé le 2026-12-07) : un grimpeur
+  // Kilter lit un bloc à ces couleurs.
+  kilterStart: '#00DD00',
+  kilterMiddle: '#00FFFF',
+  kilterFinish: '#FF00FF',
+  kilterFoot: '#FFA500',
 } as const;
 
 // Tokens sémantiques : ce que le code applicatif consomme.
@@ -69,6 +78,15 @@ export const colors = {
   success: palette.moss, // confirmations, ascension validée
   warning: palette.gold, // alertes, records, flash
   info: palette.sky, // informations, progression
+  // Pastilles posées sur une surface ink (stats de la carte session) : un
+  // voile de la couleur d'accent, lisible avec le texte de la même teinte
+  // par-dessus. Flash et projet reprennent leur couleur de statut.
+  chipOnInk: palette.skyDots,
+  chipOnInkFlash: palette.goldDots,
+  chipOnInkProject: palette.coralDots,
+  // Voile translucide posé sur le fond de l'app : signale sans peser (pastille
+  // de session du header).
+  surfaceVeil: palette.skyDots,
   // Overlays
   overlay: palette.inkOverlay,
 } as const;
@@ -152,12 +170,13 @@ export const status = {
   }, // badge : fond transparent, bordure dashed
 } as const;
 
-// Prises sur la carte board LED
+// Prises sur la board : les couleurs de l'app Kilter, et non celles de la
+// marque, pour qu'un bloc se lise comme dans l'app Kilter (Seb, 2026-12-07).
 export const holds = {
-  start: colors.moss,
-  hands: colors.sky,
-  finish: colors.gold,
-  feet: colors.coral,
+  start: palette.kilterStart, // vert
+  hands: palette.kilterMiddle, // cyan
+  finish: palette.kilterFinish, // magenta
+  feet: palette.kilterFoot, // orange
 } as const;
 
 export const boardDots = palette.skyDots;

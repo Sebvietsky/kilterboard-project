@@ -11,16 +11,18 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const canSubmit = !!email && !!username && !!password && !isSubmitting;
+  const canSubmit =
+    !!inviteCode && !!email && !!username && !!password && !isSubmitting;
 
   async function handleSubmit() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await register(email, password, username);
+      await register({ email, password, username, inviteCode });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Register failed');
     } finally {
@@ -34,6 +36,18 @@ export default function RegisterScreen() {
       footerHref="/login"
       footerLabel="Already have an account? Sign in"
     >
+      {/* En tête : sans code, inutile de remplir le reste. */}
+      <AuthField
+        label="Invitation code"
+        value={inviteCode}
+        onChangeText={setInviteCode}
+        placeholder="K7QM-3XPA"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        hint="Beta is invite-only. Use the code you received, with the same email."
+        editable={!isSubmitting}
+      />
+
       <AuthField
         label="Email"
         value={email}

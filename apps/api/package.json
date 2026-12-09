@@ -1,6 +1,6 @@
 {
   "name": "api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "",
   "author": "",
   "private": true,
@@ -11,7 +11,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node dist/src/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "lint:ci": "eslint \"{src,apps,libs,test}/**/*.ts\" ",
     "type-check": "tsc --noEmit",
@@ -23,8 +23,14 @@
     "db:migrate": "npx prisma migrate",
     "db:migrate:dev": "npx prisma migrate dev",
     "db:generate": "npx prisma generate",
+    "db:import-catalog": "npx tsx prisma/import-catalog.ts",
+    "db:import-climbs": "npx tsx prisma/import-climbs.ts",
+    "db:import-board-images": "npx tsx prisma/import-board-images.ts",
+    "db:invite": "npx tsx prisma/invite.ts",
+    "db:set-role": "npx tsx prisma/set-role.ts",
     "db:seed": "npx prisma db seed",
     "db:seed:dev": "npx tsx prisma/seed-dev.ts",
+    "db:recompute-grades": "npx tsx prisma/recompute-angle-grades.ts",
     "db:reset": "npx prisma migrate reset --force"
   },
   "dependencies": {

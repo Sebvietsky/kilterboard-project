@@ -7,15 +7,16 @@ import {
   Param,
   Patch,
   Post,
-  UseGuards,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { MyBoulderDto } from './dto/my-boulder.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PaginatedResponse } from '../common/interfaces/paginated-response.interface';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { type JwtPayload } from '../common/interfaces/auth-payload.interface';
 
-@UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -33,6 +34,16 @@ export class UsersController {
   @Get('me/projects')
   async getMyProjects(@CurrentUser() user: JwtPayload) {
     return this.usersService.getMyProjects(user.userId);
+  }
+
+  // Seulement les miens : la liste ne s'affiche que sur son propre profil
+  // (Seb, 2026-11-23). Avant `:username`, qui lirait « me » comme un pseudo.
+  @Get('me/boulders')
+  async getMyBoulders(
+    @Query() query: PaginationQueryDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<PaginatedResponse<MyBoulderDto>> {
+    return this.usersService.getMyBoulders(user.userId, query);
   }
 
   @Get(':username')
