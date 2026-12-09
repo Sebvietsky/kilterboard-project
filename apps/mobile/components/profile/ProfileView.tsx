@@ -44,6 +44,7 @@ const GRADE_SYSTEM_LABEL: Record<GradeSystem, string> = {
 export function ProfileView({ username }: { username?: string }) {
   const { user: currentUser, logout } = useAuth();
   const profile = useUser(username);
+  const router = useRouter();
 
   // Vrai aussi quand on atteint son propre profil par son username — le cas
   // arrivera avec les liens profonds et la recherche.
@@ -171,6 +172,16 @@ export function ProfileView({ username }: { username?: string }) {
               <Text style={[styles.buttonText, styles.buttonTextDisabled]}>
                 Edit profile
               </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/feedback')}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <Text style={styles.buttonText}>Send feedback</Text>
             </Pressable>
 
             <Pressable

@@ -7,7 +7,7 @@ Dernière passe complète : 2026-10-15, sur `feature/community-grade` (69394b6) 
 Abréviations :
 - Sources : CdC = cahier des charges ; DEC = `DECISIONS.md` ; CL = `CLAUDE.md` > Règles métier ; code = commentaire de code seulement, règle à faire consigner.
 - Porteurs : S = service ; D = DTO ; G = guard ; B = base.
-- Specs : `asc` = `ascents.service.spec.ts`, `ses` = `sessions…`, `pl` = `playlists…`, `bo` = `boulders…`, `us` = `users…`, `au` = `auth.service…`, `tok` = `token.service…`, `cg` = `community-grade.spec.ts`, `*.dto` = spec de DTO du module.
+- Specs : `asc` = `ascents.service.spec.ts`, `ses` = `sessions…`, `pl` = `playlists…`, `bo` = `boulders…`, `us` = `users…`, `au` = `auth.service…`, `tok` = `token.service…`, `cg` = `community-grade.spec.ts`, `fb` = `feedback…`, `*.dto` = spec de DTO du module.
 
 ## Ascensions
 
@@ -124,6 +124,16 @@ Abréviations :
 | `/admin` réservé aux ADMIN | CdC | G | roles.guard.spec | M48 tuée | `@Roles` sur le contrôleur : e2e |
 | Tri admin par liste blanche | code | S | admin.service.spec, pagination.utils.spec | — | — |
 | Taille de board : seulement les prises de son cadre (celles qui ont une LED à cette taille), chacune avec sa position LED ; 404 sinon | DEC 10-20 (choix B) | S + B | boards › findSize | H01 (`ledPosition` faux), H02 (404 retiré) tuées, 2026-11-05 | une LED par prise et par taille en base (`UNIQUE(size_id, position)`) : e2e |
+
+## Retours des grimpeurs (bugs et idées)
+
+| Règle | Source | Porteur | Tests | Mutation | Manque |
+| --- | --- | --- | --- | --- | --- |
+| Retour rattaché au compte du token, jamais à un auteur du corps | Seb 2026-12-09 | S | fb › rattache le rapport à l’utilisateur du token | G01 tuée (2026-12-09) | — |
+| Sorte du retour (BUG ou IDEA) obligatoire et enregistrée | Seb 2026-12-09 | D + S | feedback.dto › refuse un retour sans sorte… ; fb › enregistre la sorte du retour | G06, G07 tuées (2026-12-09) | — |
+| Échec sans réponse enregistré avec un statut null | Seb 2026-12-09 | S | fb › enregistre un échec sans réponse avec un statut null | G02 tuée (2026-12-09) | — |
+| Message obligatoire (espaces seuls refusés), 2 000 caractères au plus ; 5 écrans et 5 erreurs au plus, erreurs bien formées | Seb 2026-12-09 | D | feedback.dto › CreateFeedbackDto | G03, G04, G05 tuées (2026-12-09) | — |
+| 5 retours par minute | Seb 2026-12-09 | G | — | — | e2e |
 
 ## Dette e2e
 
