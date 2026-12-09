@@ -189,6 +189,16 @@ export function ProfileView({ username }: { username?: string }) {
             )}
 
             <Pressable
+              onPress={() => router.push('/feedback')}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <Text style={styles.buttonText}>Send feedback</Text>
+            </Pressable>
+
+            <Pressable
               onPress={logout}
               style={({ pressed }) => [
                 styles.button,

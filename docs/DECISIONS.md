@@ -5,21 +5,23 @@ En fin de session, l'agent propose un diff de ce fichier et Seb le valide avant 
 Garder le fichier court : une ligne par fait, avec une date pour chaque décision.
 Le détail de conception vit dans `docs/notes/` (non importé) : lire la note du sujet avant d'y travailler.
 
-Dernière mise à jour : 2026-11-23
+Dernière mise à jour : 2026-12-09
 
 ## Chantier en cours
 
-**Prochaine action :** écran de création de bloc (mobile), sur l'API des brouillons (#96). D'abord : fixer la limite de prises par bloc. À la prochaine séance en salle : checklist de l'ampoule (`docs/notes/ble-essai-salle.md`, tests 1 à 6, dont le mode « suivre »), #89 ayant été fusionnée sans essai.
+**Prochaine action :** derniers correctifs avant le déploiement : compteurs du profil (« Boulders » compte les brouillons, « Ascents » pas rafraîchi après un log), puis signalement de bug, puis déploiement (API et base hébergées, TestFlight). À la prochaine séance en salle : checklist de l'ampoule (`docs/notes/ble-essai-salle.md`, tests 1 à 6, dont le mode « suivre »), #89 ayant été fusionnée sans essai.
 
+- Fusionnées le 2026-11-23 : limite de prises (#98), règles des brouillons, tags, suppression et `/users/me/boulders` (#100), écran de création de bloc (#99), tags, suppression et mes blocs sur le profil (#101). Ouverte le 2026-12-09 : image réelle de la board et couleurs Kilter (#102).
 - Fusionnées le 2026-11-23 : ampoule et mode « suivre » (#89, sans essai en salle), brouillons de bloc côté API (#96). Le 2026-11-18 : décisions du 2026-11-09 (#95).
 - Fusionnées du 2026-11-05 au 2026-11-09 : décisions du 2026-10-24 (#87), schéma des prises et catalogue matériel (#88), swipe entre blocs (#90), cotation de départ par inclinaison (#91), import des blocs Kilter (#92), Explore étape 3 (#93), statistiques Kilter (#94).
 - Fusionnée le 2026-10-24 : vraie connexion BLE (#86). Du 2026-10-21 au 2026-10-23 : décisions du 2026-10-20 (#79), timeout et écran hors ligne (#80), inclinaison des passages (#81), historique des ascensions (#82), échelle de cotation (#83), curseur des filtres (#84), essai BLE en salle (#85). Le 2026-10-20 : development build iOS et Expo SDK 58 (#77), décisions du 2026-10-19 (#78). Le 2026-10-15 : cotation communautaire (#70), protocole et audit des tests (#72), correctifs B1, B2, B3, B5, B7 (#73, arrivés dans `develop` avec #72), suite de l'audit (#74), favoris (#65), inclinaison étape 1 (#66), inclinaison des favoris et des playlists (#68), création de playlist depuis Library (#69). Le 2026-10-12 : refresh token par appareil (#63), historique des sessions (#59), playlists (#61, #62).
-- Chantier BLE : essai en salle fait (#85, `docs/notes/ble-essai-salle.md`), vraie connexion faite (#86). Schéma des prises, catalogue et blocs Kilter faits (#88, #92). Reste, dans l'ordre : essai en salle de l'ampoule (fusionnée sans lui), écran de création de bloc (API faite, #96), puis encart de signalement de bug.
+- Chantier BLE : essai en salle fait (#85, `docs/notes/ble-essai-salle.md`), vraie connexion faite (#86). Schéma des prises, catalogue et blocs Kilter faits (#88, #92). Reste : essai en salle de l'ampoule (fusionnée sans lui). Création de bloc faite (#98 à #101).
+- Cible du déploiement (2026-12-07) : quelques amis choisis par Seb, tous sur la 12 x 12. Reste : signalement de bug, hébergement de l'API et de la base (avec `db:import-catalog`, puis `db:import-board-images`), compte Apple Developer et EAS pour TestFlight (`eas.json` n'existe pas encore), nettoyage pour la production (lien « BLE test » sur Home, secrets, mot de passe de `kilter_admin`, token ngrok), puis release 0.2.0 sur `main`.
 - Audit des tests du 2026-10-15 : 10 écarts (B1 à B10), tous corrigés (#73, #74). Matrice règle → tests : `docs/notes/api-tests-matrice.md`, à tenir à jour dans chaque PR qui touche une règle.
 - Nicolas teste l'app depuis le 2026-10-24 : build Release sur son iPhone, API du Mac exposée par ngrok. Marche à suivre et renouvellement : `docs/notes/partage-ami.md`. Installée le 2026-10-24, donc expirée depuis le 2026-10-31.
 - Base locale remise à zéro le 2026-11-05 (#88), reseedée, puis 16 301 blocs Kilter importés (#92). Vérifié : 179 509 lignes `boulder_angles`, 0 prise hors du cadre de la taille 10.
 - Migration `boulder_status` appliquée à la base locale le 2026-11-23 (`db:migrate deploy`) : 16 319 blocs `PUBLIC`.
-- Development build recompilé le 2026-11-23, expire le 2026-11-30. `expo run:ios` échoue à la signature (profil expiré) : passer par `xcodebuild … -allowProvisioningUpdates`, puis `xcrun devicectl device install app`. Au premier lancement : Réglages → Général → VPN et gestion de l'appareil → faire confiance au profil.
+- Development build recompilé le 2026-12-07, expire le 2026-12-14. `expo run:ios` échoue à la signature (profil expiré) : passer par `xcodebuild … -allowProvisioningUpdates`, puis `xcrun devicectl device install app` (commandes complètes dans `docs/notes/expo-dev-build.md`). L'iPhone doit être déverrouillé, sinon le build échoue. Au premier lancement : Réglages → Général → VPN et gestion de l'appareil → faire confiance au profil.
 - Mis de côté le temps du BLE (2026-10-17) : pagination, stats du bloc, `refresh` en 200, « déconnecter tous les appareils », e2e, série sur le détail du profil. (Étape 3, Explore, faite le 2026-11-06 : #93.)
 - Lancer l'app : `pnpm --filter api start:dev`, `pnpm --filter mobile start` (`--clear` après un changement de dépendances ou de `.env`), puis ouvrir KilterBoard sur l'iPhone. Sans board : `EXPO_PUBLIC_BOARD_SIMULATED=1` dans `apps/mobile/.env`. En salle : partage de connexion de l'iPhone, IP du Mac dans `.env`, à remettre à la maison. Mode développeur activé en permanence. Signature gratuite : l'app expire au bout de 7 jours, recompiler (`docs/notes/expo-dev-build.md`).
 - Après un changement des règles de cotation : `pnpm --filter api db:recompute-grades`.
@@ -32,7 +34,8 @@ Dernière mise à jour : 2026-11-23
 ## Travail non commité
 
 - `apps/api/bruno/environments/Local.bru` : variables de test que Seb change au fil de l'eau. Ne jamais commiter.
-- `apps/mobile/.env` (hors dépôt) : IP du partage de connexion (`172.20.10.3`) depuis le 2026-11-23, à remettre sur `192.168.1.3` à la maison ; `EXPO_PUBLIC_BOARD_SIMULATED=1`.
+- `apps/mobile/.env` (hors dépôt) : IP du partage de connexion (`172.20.10.2`) depuis le 2026-12-07, à remettre sur `192.168.1.3` à la maison ; `EXPO_PUBLIC_BOARD_SIMULATED=1`.
+- `apps/api/storage/board-images/` (hors dépôt, ignoré par git) : PNG des sets de Kilter, téléchargés par `db:import-board-images`.
 - Snapshots Kilter dans `/tmp/kilter-catalog.Qn8p/catalog.db` (matériel) et `/tmp/kilter-climbs.aYQT/climbs.db` (blocs) : hors dépôt, temporaires. Les scripts d'import les retéléchargent s'ils sont lancés sans argument.
 
 ## Décisions tranchées (ne pas rouvrir sans raison nouvelle)
@@ -67,7 +70,12 @@ API
 - **2026-10-15 · Le seed respecte les règles de l'API** : il écrit sans passer par elle, donc ce qu'elle refuserait ne doit pas y entrer. Correctif plutôt que migration de données pour des données qui ne viennent que du seed.
 - **2026-10-12 · Un refresh token par appareil** (#63) : `generateTokens` ne supprime que les tokens expirés de l'utilisateur. Le token présenté au refresh reste valide 60 s (`REFRESH_REUSE_GRACE_MS`) pour couvrir une réponse perdue. `POST /auth/logout` ne révoque que le token envoyé.
 - **2026-10-12 · Playlists** : `GET /playlists/me?boulderId=` renvoie `containsBoulder` par playlist (#61). `GET /playlists/:id` trie ses blocs par position, puis ajout le plus récent (#62).
-- **2026-10-12 · Limite de 3 tags par bloc** : à poser dans la validation le jour où la création d'un bloc existe. Aujourd'hui aucune route ne crée de bloc ni n'attribue de tag.
+- **2026-10-12 · Limite de 3 tags par bloc.** Posée le 2026-11-23 (#100) : `@ArrayMaxSize(3)` et `@ArrayUnique` dans le DTO, et un tag inconnu renvoie 400. Sur le mobile, la liste des tags est écrite en dur.
+- **2026-11-23 · 45 prises au plus par bloc** (#98), par le DTO à la création et à la modification. L'import Kilter ne filtre pas les blocs qui en ont davantage.
+- **2026-11-23 · 2 START et 2 FINISH au plus**, vérifiés à l'enregistrement (400) et non au tap, pour ne pas gêner l'édition (#100). Le minimum d'un START et d'un FINISH reste exigé seulement à la publication.
+- **2026-11-23 · `DELETE /boulders/:id`** (#100), pour les brouillons seulement : 404 pour le brouillon d'un autre, 409 hors brouillon, 204 sinon.
+- **2026-11-23 · `GET /users/me/boulders`** (#100) : mes blocs publiés, paginés, du plus récent au plus ancien, à la cotation effective à l'inclinaison du créateur. Ils ne sont visibles que sur son propre profil.
+- **2026-12-07 · Images des sets de Kilter servies par l'API** (#102) : table `board_size_images`, fichiers téléchargés par `db:import-board-images` et servis en statique sur `/board-images/`.
 - **2026-10-14 · Favoris : `PUT` et `DELETE /boulders/:id/like`, idempotents** (#65) : `createMany` + `skipDuplicates`, et `deleteMany`. Un renvoi après une réponse perdue réussit sans rien changer. `PUT` renvoie `{ liked }`, car le client `put` lève sur un corps vide.
 - **2026-10-15 · `GET /playlists/me` trie de la plus récente à la plus ancienne** (#69).
 - **2026-10-14 · `GET /boulders/:id/like` séparé** de `GET /boulders/:id`, qui reste public : pas de guard JWT optionnel, et un tap n'invalide que l'état du cœur.
@@ -121,6 +129,8 @@ Mobile
 - **2026-11-05 · Ampoule** (#89) : si deux téléphones sont connectés, le dernier envoi l'emporte, sans alerte (l'app ne peut pas savoir qu'un autre est connecté).
 - **2026-11-06 · Explore : 40° par défaut**, bouton d'inclinaison dans l'en-tête ; l'inclinaison n'est plus un filtre qu'on efface.
 - **2026-11-23 · Ampoule en mode « suivre »** (#89). Une fois connecté, l'ampoule reste neutre : se connecter n'écrit rien sur la board. Un tap affiche le bloc et active le mode, puis chaque bloc ouvert ou atteint par un swipe s'affiche tout seul. Le mode s'arrête par un second tap ou par la perte de la connexion. Seule la page centrale d'un écran au premier plan envoie son bloc. Complète la décision du 2026-11-05.
+- **2026-11-23 · Création de bloc** (#99, #101) : bouton « Create a boulder » sur Home, onglet Drafts dans Library, mes blocs sur le profil. L'état du formulaire est local à l'écran. Un tap fait tourner le rôle de la prise : START → HAND → FINISH → FOOT → retirée. Une alerte prévient avant de quitter un brouillon modifié et non enregistré.
+- **2026-12-07 · La vraie board en fond** (#102), à la place du dessin. Les anneaux reprennent les couleurs de l'écran Kilter : départ vert, main cyan, fin violet, pied orange (`#FFA500`, et non jaune).
 
 Inclinaison (décidé le 2026-10-12, étape 1 faite le 2026-10-15 (#66), étape 2 le 2026-10-15 (#70) — détail : `docs/notes/boulder-angle.md`)
 - **2026-10-15 · Principe : le même bloc à une autre inclinaison est un autre bloc.** Le créateur fixe l'inclinaison par défaut du bloc (`boulders.angle_id`) ; chaque action de l'utilisateur (ascension, like, entrée de playlist) enregistre la sienne.
@@ -145,7 +155,8 @@ Général
 - **2026-10-12 · L'agent ne se connecte jamais avec un compte que Seb utilise sur son téléphone.** Vérifications HTTP avec `test_user_15` uniquement. (Le 2026-10-09, une connexion de l'agent en `test_user_1` avait déconnecté le téléphone.)
 - **2026-10-15 · Deux agents en parallèle : un worktree chacun.** Un contrôle par mutation ne touche qu'un fichier sans modification en cours. (Le 2026-10-15, une restauration par `git checkout` a effacé le travail non commité de l'autre agent.)
 - **2026-10-15 · Les tests partent des règles métier, pas du code** : protocole dans `docs/notes/api-tests.md` (#72), contrôle par mutation, matrice `docs/notes/api-tests-matrice.md`. Une règle portée par un DTO se teste dans une spec de DTO.
-- **2026-10-19 · Données Kilter : snapshots publics de boardsesh**, BoardLib ne fonctionnant plus depuis la fermeture du backend Aurora (mars 2026). Usage personnel ; aucune base commitée (script de téléchargement par le manifeste) ; pas de photo de la board, le plan des prises est dessiné par l'app. Détail : `docs/notes/kilter-data.md`.
+- **2026-10-19 · Données Kilter : snapshots publics de boardsesh**, BoardLib ne fonctionnant plus depuis la fermeture du backend Aurora (mars 2026). Usage personnel ; aucune base ni image commitée (script de téléchargement par le manifeste). Le 2026-12-07, « pas de photo de la board » est remplacé par les images des sets : l'usage est réservé à des amis choisis. Détail : `docs/notes/kilter-data.md`.
+- **2026-12-07 · Usage privé** : l'app n'est distribuée qu'à des amis choisis par Seb. C'est ce qui justifie la reprise des données et des images de Kilter.
 - **2026-10-20 · Schéma des prises : choix B.** `Hold` reste la prise posée, avec l'id Kilter du placement, son set et ses vraies coordonnées. Nouvelles tables `BoardSize` et `HoldLed(holdId, sizeId, position)`, plus une taille sur `Board`. `boulder_holds` ne change pas. Écarté : recopier les 4 tables Kilter (trous, placements, tailles, LED).
 - **2026-10-20 · Les deux sets dans le modèle** (Bolt Ons et Screw Ons) : la board de Seb a les deux.
 - **2026-10-20 · Catalogue Kilter : filtrer toujours sur `board_type = 'kilter'`.** Les ids (trous, tailles) se répètent d'une marque à l'autre.
@@ -175,6 +186,7 @@ Général
 | Projet seulement au premier contact, un seul ouvert | **Tenu** (#74) par le service. Pas d'index : deux `POST` simultanés peuvent ouvrir deux projets (e2e). |
 | Timeout sur les `fetch` mobiles | **Tenu** (#80) : 10 s, puis `NetworkError`. Vérifié sur iPhone avec une IP injoignable (login, démarrage, Retry). |
 | Un brouillon n'existe que pour son créateur | **Tenu** (#96), règle portée par le `where` ; 404 vérifié en HTTP réel. Ordre des routes `drafts` / `:id` : pas d'e2e. |
+| 45 prises au plus, 2 START et 2 FINISH au plus | **Tenu** (#98, #100) par le DTO et le service ; tests et mutations (E01 à E07). |
 | Docker / docker-compose | **Absent.** Prévu pour les tests e2e de l'API. |
 | `REPEAT` | Valeur dans l'enum, refusée en création (#74) ; jamais atteinte par `PATCH` (#73). |
 
@@ -192,12 +204,12 @@ Général
 - Une identité BLE de passage accepte-t-elle la connexion sans rien allumer ? À tester board libre : chaque identité tour à tour, avec un motif.
 - Connexion possible pendant qu'un autre grimpeur est connecté : une connexion par identité ? À confirmer.
 - Carte Board, relancement avec le Bluetooth coupé : message à retester (mis de côté le 2026-10-23).
-- Limite de prises par bloc : quelle valeur (celle de l'app Kilter) ? À fixer avec la création de bloc.
 - Encart de signalement de bug (après la connexion à la board) : les rapports vont dans une table lue par l'admin, ou en issue GitHub ?
 - Compteur « Ascents » du profil : pas rafraîchi après un log (seulement en tirant l'écran). Pour la série sur le profil.
 - `.npmrc` : `shamefully-hoist=true` n'a plus d'effet sous pnpm 11. Le supprimer ?
 - `pnpm-workspace.yaml` : exclusions de `minimumReleaseAge` pour les paquets Expo 58 (versions exactes). À retirer quand ces versions auront l'âge requis ?
-- Héberger l'API et la base (Railway, Render, Neon…) pour ne plus dépendre du Mac allumé : à décider si d'autres testeurs arrivent.
+- Hébergement de l'API et de la base : choisir le service (Railway ou Render, plus Neon), car le déploiement est décidé.
+- Compteur « Boulders » du profil : il compte aussi les brouillons.
 - Changer le mot de passe de `kilter_admin` et régénérer l'authtoken ngrok (exposition le 2026-10-24).
 
 - Dates en base : celles écrites par Prisma sont décalées de 2 h par rapport à `now()` en SQL (PostgreSQL en `Europe/Paris`). L'API est cohérente avec elle-même ; toute requête SQL à la main qui compare avec `now()` est fausse. Cause et impact à vérifier. Constaté le 2026-11-23 : `updatedAt` d'un brouillon en avance d'1 h (heure d'hiver).
@@ -210,7 +222,6 @@ Général
 - Le commentaire d'une complétion part dans une seconde requête après le `PATCH` : si elle échoue, le projet est terminé sans son commentaire public, et il ne peut plus être ajouté.
 - L'authentification n'a de test automatique que côté service. Le scénario à deux appareils et tout le côté mobile ne sont vérifiés qu'à la main : meilleur candidat pour démarrer les tests e2e.
 - Lien entre une board BLE (série) et sa taille (`Board.sizeId`) : à concevoir.
-- Image fidèle de la board, comme dans l'app Kilter : contredit « pas de photo de la board » (copyright Kilter, 2026-10-19). Dessin plus fidèle ou photo : à trancher.
 - Après un swipe, l'URL reste celle du bloc ouvert : à reprendre pour le partage de liens et la restauration d'état.
 - Détail d'un bloc : jusqu'à 3 pages rendues à l'ouverture (swipe), coût non mesuré.
 - `db:seed:dev` recalcule toutes les cotations (1 min 46) : ne recalculer que les lignes qui ont des votes ?

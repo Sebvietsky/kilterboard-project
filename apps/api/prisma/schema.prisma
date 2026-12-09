@@ -68,6 +68,7 @@ model User {
   playlists     Playlist[]
   boulderLikes  BoulderLike[]
   refreshTokens RefreshToken[]
+  feedback      Feedback[]
 
   // Inscription sur invitation (décision du 2026-12-09)
   invitationsCreated Invitation[] @relation("InvitationsCreated")
@@ -707,4 +708,31 @@ model Invitation {
 
   @@index([email])
   @@map("invitations")
+}
+
+// Retour d'un grimpeur envoyé depuis l'app (décisions du 2026-12-09) : un
+// bug ou une idée. Lu par l'admin, en base plutôt qu'en issue GitHub (dépôt
+// public, et pas de token GitHub dans l'app). Écrans et erreurs en JSON : lus,
+// jamais interrogés.
+enum FeedbackKind {
+  BUG
+  IDEA
+}
+
+model Feedback {
+  id            Int          @id @default(autoincrement())
+  userId        Int          @map("user_id")
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          FeedbackKind
+  message       String       @db.VarChar(2000)
+  // Derniers écrans visités, du plus ancien au plus récent (chemins expo-router).
+  recentScreens Json         @map("recent_screens")
+  // Dernières requêtes en échec : { method, path, status, at }.
+  recentErrors  Json         @map("recent_errors")
+  appVersion    String       @map("app_version") @db.VarChar(20)
+  osVersion     String       @map("os_version") @db.VarChar(20)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("feedback")
 }

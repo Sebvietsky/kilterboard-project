@@ -1,5 +1,6 @@
 import { config } from './config';
 import { NetworkError } from './errors';
+import { recordError } from '../diagnostics/recent';
 
 // Sans limite, un hôte injoignable (IP du Mac changée, Wi-Fi de la salle)
 // laisse la requête pendante : spinner infini. 10 s couvre un réseau mobile
@@ -15,14 +16,23 @@ export async function request(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  let response: Response;
   try {
-    return await fetch(`${config.API_URL}${path}`, {
+    response = await fetch(`${config.API_URL}${path}`, {
       ...init,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
     // `fetch` ne lève que si aucune réponse n'est arrivée : coupure réseau,
     // ou abort du timeout (DOMException `TimeoutError`, message illisible).
+    recordError(init.method, path, null);
     throw new NetworkError();
   }
+  // Les échecs sont gardés pour un éventuel retour (bug). Sauf le 401 :
+  // un token d'accès expiré en donne un à chaque refresh, c'est la marche
+  // normale et non un bug.
+  if (!response.ok && response.status !== 401) {
+    recordError(init.method, path, response.status);
+  }
+  return response;
 }
