@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { BoardsService } from './boards.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { HoldSet } from '../generated/prisma/client';
 
 const prismaMock = {
   boardSize: { findMany: jest.fn(), findUnique: jest.fn() },
@@ -44,6 +45,7 @@ describe('BoardsService', () => {
           { position: 0, hold: { id: 7, holdCode: '35,KB1', x: 140, y: 4 } },
           { position: 33, hold: { id: 3, holdCode: '1,KB1', x: 4, y: 4 } },
         ],
+        images: [],
       });
 
       const size = await service.findSize(1);
@@ -63,7 +65,39 @@ describe('BoardsService', () => {
           { id: 7, holdCode: '35,KB1', x: 140, y: 4, ledPosition: 0 },
           { id: 3, holdCode: '1,KB1', x: 4, y: 4, ledPosition: 33 },
         ],
+        images: [],
       });
+    });
+
+    // Le client ne connaît que l'URL où l'API sert le fichier, pas le
+    // chemin du catalogue Kilter d'où il a été téléchargé.
+    it('renvoie l’URL servie de chaque image de set', async () => {
+      prismaMock.boardSize.findUnique.mockResolvedValue({
+        id: 1,
+        name: '12 x 12 with kickboard',
+        edgeLeft: 0,
+        edgeRight: 144,
+        edgeBottom: 0,
+        edgeTop: 156,
+        leds: [],
+        images: [
+          {
+            set: HoldSet.BOLT_ONS,
+            kilterPath: 'product_sizes_layouts_sets/45-1.png',
+          },
+          {
+            set: HoldSet.SCREW_ONS,
+            kilterPath: 'product_sizes_layouts_sets/46-1.png',
+          },
+        ],
+      });
+
+      const size = await service.findSize(1);
+
+      expect(size.images).toEqual([
+        { set: HoldSet.BOLT_ONS, url: '/board-images/45-1.png' },
+        { set: HoldSet.SCREW_ONS, url: '/board-images/46-1.png' },
+      ]);
     });
   });
 });

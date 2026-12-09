@@ -1,14 +1,16 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import 'dotenv/config';
 import { AppConfig } from './common/interfaces/config-service.interface';
+import { BOARD_IMAGES_DIR, BOARD_IMAGES_ROUTE } from './boards/board-images';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService: ConfigService<AppConfig> = app.get(ConfigService);
   const isDev: boolean =
     configService.get<string>('NODE_ENV') === 'development';
@@ -17,6 +19,14 @@ async function bootstrap(): Promise<void> {
     origin: isDev ? '*' : process.env.ALLOWED_ORIGIN, // En dev on accepte tout
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  // Images des sets de prises (`db:import-board-images`). Un fichier ne change
+  // jamais sous un même nom : le client peut le garder en cache.
+  app.useStaticAssets(BOARD_IMAGES_DIR, {
+    prefix: `${BOARD_IMAGES_ROUTE}/`,
+    maxAge: '30d',
+    immutable: true,
   });
 
   app.useGlobalFilters(new PrismaExceptionFilter());
