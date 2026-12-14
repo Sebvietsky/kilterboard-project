@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta · Web Bluetooth test</title>
+<!--
+  Essai jetable (2026-12-14) : la board Kilter se pilote-t-elle depuis Bluefy
+  (Web Bluetooth sur iPhone) ? Protocole repris de apps/mobile/lib/board/protocol.ts
+  (API 3), motif validé en salle le 2026-10-23 (docs/notes/ble-essai-salle.md).
+  Aucune dépendance, aucun appel réseau : une page statique.
+-->
+<style>
+  body { font: 16px -apple-system, system-ui, sans-serif; margin: 0; padding: 20px; background: #F4F8FF; color: #141E36; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #5A6680; font-size: 14px; }
+  button { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 17px; font-weight: 600;
+           border: 0; border-radius: 12px; background: #141E36; color: #fff; }
+  button:disabled { opacity: .35; }
+  button.secondary { background: #DCE3F0; color: #141E36; }
+  #status { padding: 10px 12px; border-radius: 10px; background: #fff; margin: 12px 0; font-weight: 600; }
+  #log { white-space: pre-wrap; font: 12px ui-monospace, Menlo, monospace; background: #fff; border-radius: 10px;
+         padding: 10px; min-height: 120px; max-height: 45vh; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Beta · Web Bluetooth test</h1>
+<p class="sub">Open this page in Bluefy, not Safari.</p>
+
+<div id="status">Not connected</div>
+<button id="connect">1. Connect to the board</button>
+<button id="pattern" disabled>2. Light the 5-hold pattern</button>
+<button id="many" disabled>3. Light 100 LEDs (several packets)</button>
+<button id="off" class="secondary" disabled>Turn off</button>
+<button id="reconnect" class="secondary">4. Reconnect without picker</button>
+<button id="disconnect" class="secondary" disabled>Disconnect</button>
+<div id="log"></div>
+
+<script>
+'use strict';
+// --- Protocole (copie de apps/mobile/lib/board/protocol.ts) ----------------
+const ADVERTISING_SERVICE_UUID = '4488b571-7806-4df6-bcff-a2897e4953ff';
+const UART_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const UART_WRITE_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const CHUNK_SIZE = 20;
+const PACKET_API3 = { only: 0x54, first: 0x52, middle: 0x51, last: 0x53 };
+const MAX_HOLDS_PER_PACKET = 84;
+const ROLE_LED_COLORS = { start: '00FF00', hand: '00FFFF', finish: 'FF00FF', foot: 'FFA500' };
+
+function colorApi3(hex) {
+  const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+  return (Math.round(r / 255 * 7) << 5) | (Math.round(g / 255 * 7) << 2) | Math.round(b / 255 * 3);
+}
+function holdBytes({ position, role }) {
+  return [position & 0xff, (position >> 8) & 0xff, colorApi3(ROLE_LED_COLORS[role])];
+}
+function framePacket(payload) {
+  const sum = payload.reduce((acc, byte) => acc + byte, 0);
+  return [0x01, payload.length, ~(sum & 0xff) & 0xff, 0x02, ...payload, 0x03];
+}
+function lightMessage(holds) {
+  const groups = [];
+  for (let i = 0; i < holds.length; i += MAX_HOLDS_PER_PACKET) groups.push(holds.slice(i, i + MAX_HOLDS_PER_PACKET));
+  if (groups.length <= 1) return framePacket([PACKET_API3.only, ...(groups[0] || []).flatMap(holdBytes)]);
+  return groups.flatMap((group, i) => framePacket([
+    i === 0 ? PACKET_API3.first : i === groups.length - 1 ? PACKET_API3.last : PACKET_API3.middle,
+    ...group.flatMap(holdBytes),
+  ]));
+}
+
+// Motif validé en salle : 12 x 12 with kickboard (taille 10), 5 LED.
+const PATTERN = [
+  { role: 'start', position: 33 },   // bas gauche
+  { role: 'hand', position: 0 },     // bas droite
+  { role: 'foot', position: 68 },    // haut gauche
+  { role: 'finish', position: 476 }, // haut droite
+  { role: 'start', position: 260 },  // centre
+];
+// 100 LED consécutives : deux paquets (first 84 + last 16).
+const MANY = Array.from({ length: 100 }, (_, i) => ({ role: 'hand', position: i }));
+
+// --- Web Bluetooth --------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+let device = null, characteristic = null;
+
+function log(message) {
+  const line = `${new Date().toLocaleTimeString()}  ${message}`;
+  $('log').textContent = line + '\n' + $('log').textContent;
+}
+function setConnected(name) {
+  $('status').textContent = name ? `Connected: ${name}` : 'Not connected';
+  for (const id of ['pattern', 'many', 'off', 'disconnect']) $(id).disabled = !name;
+}
+
+async function attach(chosen) {
+  device = chosen;
+  device.addEventListener('gattserverdisconnected', () => { log('Board disconnected'); characteristic = null; setConnected(null); });
+  log(`Connecting to ${device.name || device.id}…`);
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(UART_SERVICE_UUID);
+  characteristic = await service.getCharacteristic(UART_WRITE_UUID);
+  const p = characteristic.properties;
+  log(`Write characteristic found (writeWithoutResponse=${p.writeWithoutResponse}, write=${p.write})`);
+  setConnected(device.name || device.id);
+}
+
+async function send(holds, label) {
+  const message = lightMessage(holds);
+  const parts = [];
+  for (let i = 0; i < message.length; i += CHUNK_SIZE) parts.push(message.slice(i, i + CHUNK_SIZE));
+  const started = performance.now();
+  for (const part of parts) {
+    const bytes = new Uint8Array(part);
+    if (characteristic.writeValueWithoutResponse) await characteristic.writeValueWithoutResponse(bytes);
+    else await characteristic.writeValue(bytes);
+  }
+  log(`${label}: ${message.length} bytes in ${parts.length} chunks, ${Math.round(performance.now() - started)} ms`);
+}
+
+function guard(fn) {
+  return async () => {
+    try { await fn(); } catch (error) { log(`ERROR ${error.name}: ${error.message}`); }
+  };
+}
+
+$('connect').onclick = guard(async () => {
+  if (!navigator.bluetooth) throw new Error('Web Bluetooth is not available in this browser. Use Bluefy.');
+  const chosen = await navigator.bluetooth.requestDevice({
+    filters: [{ services: [ADVERTISING_SERVICE_UUID] }, { namePrefix: 'Kilter' }],
+    optionalServices: [UART_SERVICE_UUID],
+  });
+  await attach(chosen);
+});
+$('pattern').onclick = guard(() => send(PATTERN, 'Pattern (5 LEDs)'));
+$('many').onclick = guard(() => send(MANY, '100 LEDs'));
+$('off').onclick = guard(() => send([], 'Turn off'));
+$('disconnect').onclick = guard(async () => { device?.gatt.disconnect(); });
+// Reconnexion sans sélecteur : possible seulement si le navigateur implémente getDevices().
+$('reconnect').onclick = guard(async () => {
+  if (!navigator.bluetooth?.getDevices) throw new Error('getDevices() not supported: the picker will be needed each time.');
+  const known = await navigator.bluetooth.getDevices();
+  log(`getDevices(): ${known.length} known device(s)`);
+  if (known.length) await attach(known[0]);
+});
+
+log(`navigator.bluetooth: ${navigator.bluetooth ? 'available' : 'MISSING'} · getDevices: ${navigator.bluetooth?.getDevices ? 'yes' : 'no'}`);
+log(`User agent: ${navigator.userAgent}`);
+</script>
+</body>
+</html>
