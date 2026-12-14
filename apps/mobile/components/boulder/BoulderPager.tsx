@@ -1,5 +1,12 @@
 import { useState, type ReactElement } from 'react';
-import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  FlatList,
+  Platform,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import {
   indexOfBrowseItem,
   useBrowseStore,
@@ -24,10 +31,11 @@ export function BoulderPager({
   // n'allume que le bloc regardé).
   renderPage: (item: BrowseItem, isActive: boolean) => ReactElement;
 }) {
-  const { width } = useWindowDimensions();
-  // Hauteur mesurée : sans elle, une page horizontale n'a que la hauteur de
-  // son contenu, et la ScrollView du détail ne défilerait plus.
-  const [height, setHeight] = useState(0);
+  // Taille mesurée et non celle de la fenêtre : sur le web, l'app tient dans
+  // une colonne plus étroite que la fenêtre. Sans hauteur, une page
+  // horizontale n'a que la hauteur de son contenu, et la ScrollView du
+  // détail ne défilerait plus.
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
 
   // Liste figée à l'ouverture. Hors d'une liste (bloc absent de la liste
   // retenue), une seule page.
@@ -38,12 +46,34 @@ export function BoulderPager({
   });
   const [activeIndex, setActiveIndex] = useState(pages.index);
 
+  // Page entière (pagingEnabled) : l'index se déduit du décalage, une fois
+  // le défilement arrêté.
+  function settle(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    setActiveIndex(Math.round(event.nativeEvent.contentOffset.x / width));
+  }
+
+  // Le web n'émet pas `onMomentumScrollEnd` : la page est arrêtée quand le
+  // décalage tombe pile sur une page (le navigateur l'y aligne). Pendant le
+  // glissement, la page active ne change pas : l'ampoule n'allume que le
+  // bloc où l'on s'arrête.
+  function settleOnWeb(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const offset = event.nativeEvent.contentOffset.x;
+    if (Math.abs(offset - Math.round(offset / width) * width) < 1) {
+      settle(event);
+    }
+  }
+
   return (
     <View
       style={styles.container}
-      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+      onLayout={(event) =>
+        setSize({
+          width: event.nativeEvent.layout.width,
+          height: event.nativeEvent.layout.height,
+        })
+      }
     >
-      {height > 0 ? (
+      {width > 0 && height > 0 ? (
         <FlatList
           horizontal
           pagingEnabled
@@ -51,13 +81,9 @@ export function BoulderPager({
           data={pages.items}
           keyExtractor={(item) => `${item.boulderId}@${item.angleDegrees}`}
           initialScrollIndex={pages.index}
-          // Page entière (pagingEnabled) : l'index se déduit du décalage, une
-          // fois le défilement arrêté.
-          onMomentumScrollEnd={(event) =>
-            setActiveIndex(
-              Math.round(event.nativeEvent.contentOffset.x / width),
-            )
-          }
+          {...(Platform.OS === 'web'
+            ? { onScroll: settleOnWeb, scrollEventThrottle: 16 }
+            : { onMomentumScrollEnd: settle })}
           extraData={activeIndex}
           getItemLayout={(_, index) => ({
             length: width,

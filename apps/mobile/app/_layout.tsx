@@ -1,5 +1,6 @@
 import { Stack, usePathname } from 'expo-router';
-import { colors } from '@/constants/theme';
+import { Platform, StyleSheet, View } from 'react-native';
+import { colors, layout } from '@/constants/theme';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
@@ -75,6 +76,22 @@ const EDITOR_HEADER = {
   headerStyle: { backgroundColor: colors.background },
 };
 
+const styles = StyleSheet.create({
+  // Sur le web, une colonne de la largeur d'un téléphone, centrée : l'app
+  // est pensée pour un écran de téléphone (Bluefy sur iPhone), et sur un
+  // ordinateur la board prendrait toute la fenêtre. Sans effet en natif.
+  app: {
+    flex: 1,
+    ...Platform.select({
+      web: {
+        width: '100%',
+        maxWidth: layout.maxAppWidth,
+        alignSelf: 'center',
+      },
+    }),
+  },
+});
+
 function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
@@ -122,10 +139,12 @@ export default function RootLayout() {
         <AuthProvider>
           <SafeAreaProvider>
             <StatusBar style="dark" />
-            <RootNavigation />
-            {/* Après la navigation : rendu en dernier, donc au-dessus de tous
-              les écrans, quel que soit celui qui déclenche le toast. */}
-            <ToastHost />
+            <View style={styles.app}>
+              <RootNavigation />
+              {/* Après la navigation : rendu en dernier, donc au-dessus de
+                tous les écrans, quel que soit celui qui déclenche le toast. */}
+              <ToastHost />
+            </View>
           </SafeAreaProvider>
         </AuthProvider>
       </BleManagerContext>
