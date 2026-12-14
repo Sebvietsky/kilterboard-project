@@ -59,6 +59,9 @@
           "bluetoothAlwaysPermission": "Beta uses Bluetooth to light up boulders on your board."
         }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/kilterboard-project"
+    }
   }
 }

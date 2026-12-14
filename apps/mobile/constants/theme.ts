@@ -101,6 +101,12 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
+// Mise en page. Sur le web, l'app garde la largeur d'un grand téléphone,
+// centrée : sur un écran d'ordinateur, la board prendrait toute la fenêtre.
+export const layout = {
+  maxAppWidth: 480,
+} as const;
+
 export const radii = {
   sm: 6,
   md: 10,
@@ -184,6 +190,7 @@ export const boardDots = palette.skyDots;
 export const theme = {
   colors,
   spacing,
+  layout,
   radii,
   typography,
   shadows,

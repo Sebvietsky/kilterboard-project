@@ -53,6 +53,10 @@ export default function TabsLayout() {
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarItemStyle: styles.tabBarItem,
+        // Toujours sous l'icône : sur un écran large (le web sur ordinateur),
+        // React Navigation place le libellé à côté, et la pill de l'icône
+        // déborde dessus.
+        tabBarLabelPosition: 'below-icon',
         headerShown: true,
         // L'état de la session accompagne le header sur tous les onglets.
         header: () => <AppHeader right={<SessionHeaderPill />} />,

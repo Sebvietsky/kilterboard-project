@@ -6,6 +6,13 @@ versions selon [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Ajouts
+
+- **Version web** : Beta s'utilise dans un navigateur, Bluefy sur iPhone
+  (Web Bluetooth) et Chrome sur Android, à
+  https://sebastienfabie.fr/kilterboard-project/. Publiée par GitHub Pages
+  à chaque fusion dans `main`.
+
 ## [0.2.0] — 2026-12-09
 
 Première version déployée (API sur Railway), pour des amis choisis.

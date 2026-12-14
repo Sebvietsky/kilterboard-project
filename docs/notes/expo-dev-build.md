@@ -17,7 +17,7 @@
 
 Machine : Xcode 27.1 (iOS SDK 27.1), iPhone 15 sous iOS 27. CocoaPods 1.17.0 installé (`brew install cocoapods`).
 
-- **`expo run:ios` échoue** (« Can't determine id of Simulator app ») : Xcode 27 a remplacé `Simulator.app` par `DeviceHub.app`, et le contrôle de `@expo/cli` 55 (55.0.36 compris) ne connaît que l'ancien. Contournement : `prebuild`, puis `xcodebuild` (ou Run dans Xcode sur `KilterBoard.xcworkspace`), puis `xcrun devicectl device install app`.
+- **`expo run:ios` échoue** (« Can't determine id of Simulator app ») : Xcode 27 a remplacé `Simulator.app` par `DeviceHub.app`, et le contrôle de `@expo/cli` 55 (55.0.36 compris) ne connaît que l'ancien. Contournement : `prebuild`, puis `xcodebuild` (ou Run dans Xcode sur `Beta.xcworkspace`), puis `xcrun devicectl device install app`.
 - **Cible iOS des Pods** : Xcode 27 refuse une cible sous 15.0 (SDWebImage, RNSVG), et `expo-router` 55 appelle une API iOS 16. Cible de l'app fixée à 16.0 par `expo-build-properties` ; le plugin `apps/mobile/plugins/with-pods-deployment-target.js` aligne chaque Pod dessus.
 - **Signature** : `ios.appleTeamId` dans `app.json` (Personal Team), sinon perdue à chaque `prebuild --clean`. Au premier build, autoriser `codesign` dans le trousseau (« Toujours autoriser »).
 - **L'app compile et s'installe, puis plante au lancement** (SIGTRAP, `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`) : iOS 27 exige le cycle de vie UIScene des apps compilées avec son SDK. Le modèle iOS du SDK 55 crée la fenêtre dans l'`AppDelegate` ; celui du SDK 58 a un `SceneDelegate` (vérifié dans `expo-template-bare-minimum` 58.0.25). Décision : monter en SDK 58 (`chore/expo-sdk-58`).
@@ -37,11 +37,11 @@ Machine : Xcode 27.1 (iOS SDK 27.1), iPhone 15 sous iOS 27. CocoaPods 1.17.0 ins
 `expo run:ios` échoue à la signature quand le profil a expiré. Depuis `apps/mobile/ios`, iPhone branché **et déverrouillé** (sinon : « needs to be unlocked to enable development services ») :
 
 ```sh
-xcodebuild -workspace KilterBoard.xcworkspace -scheme KilterBoard -configuration Debug \
+xcodebuild -workspace Beta.xcworkspace -scheme Beta -configuration Debug \
   -destination 'id=00008120-000A6C503E72201E' -derivedDataPath build \
   -allowProvisioningUpdates build
 xcrun devicectl device install app --device 00008120-000A6C503E72201E \
-  build/Build/Products/Debug-iphoneos/KilterBoard.app
+  build/Build/Products/Debug-iphoneos/Beta.app
 ```
 
 L'id est celui de l'iPhone 15 de Seb (`xcrun devicectl list devices`). Au premier lancement : Réglages → Général → VPN et gestion de l'appareil → faire confiance au profil.
