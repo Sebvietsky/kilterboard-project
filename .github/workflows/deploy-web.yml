@@ -1,0 +1,70 @@
+name: Deploy web
+
+# Version web de Beta (Bluefy sur iPhone, Chrome sur Android), servie par
+# GitHub Pages depuis la branche `gh-pages` : https://sebastienfabie.fr/kilterboard-project/
+# Décision du 2026-12-14 : la version web remplace TestFlight et SideStore.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Une publication à la fois : la dernière l'emporte.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: Build and publish to gh-pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # L'URL de l'API est figée dans le bundle à la construction. Variable du
+      # dépôt (Settings → Variables), pas un secret : elle est lisible dans le
+      # bundle publié.
+      - name: Export web build
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+        run: |
+          test -n "$EXPO_PUBLIC_API_URL" || { echo "EXPO_PUBLIC_API_URL is not set"; exit 1; }
+          pnpm --filter mobile exec expo export --platform web --output-dir "$RUNNER_TEMP/web"
+
+      # 404.html = index.html : GitHub Pages renvoie 404.html pour toute
+      # adresse inconnue, et l'app y lit alors sa route (lien profond,
+      # rechargement d'un écran). `.nojekyll` : Jekyll ignorerait `_expo/`.
+      # `ble-test/` : page d'essai Web Bluetooth, outil de diagnostic.
+      - name: Prepare site
+        run: |
+          cp "$RUNNER_TEMP/web/index.html" "$RUNNER_TEMP/web/404.html"
+          touch "$RUNNER_TEMP/web/.nojekyll"
+          mkdir -p "$RUNNER_TEMP/web/ble-test"
+          cp spikes/bluefy-ble/index.html "$RUNNER_TEMP/web/ble-test/index.html"
+
+      # Un seul commit sur `gh-pages`, remplacé à chaque publication : la
+      # branche ne garde pas l'historique des builds.
+      - name: Publish to gh-pages
+        run: |
+          cd "$RUNNER_TEMP/web"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore(web): publish ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
