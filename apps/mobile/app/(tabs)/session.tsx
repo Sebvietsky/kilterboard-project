@@ -6,8 +6,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import { confirmAction } from '@/lib/dialogs';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import {
@@ -217,14 +217,13 @@ function RunningSession({
   // Confirmation : une session terminée ne se rouvre pas, et le bouton est à
   // portée de pouce pendant toute la séance.
   const confirmEnd = () => {
-    Alert.alert('End session?', 'You won’t be able to resume it.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'End',
-        style: 'destructive',
-        onPress: () => endSession.mutate(session.id),
-      },
-    ]);
+    confirmAction({
+      title: 'End session?',
+      message: 'You won’t be able to resume it.',
+      confirmText: 'End',
+      destructive: true,
+      onConfirm: () => endSession.mutate(session.id),
+    });
   };
 
   return (

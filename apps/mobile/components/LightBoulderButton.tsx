@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { confirmAction, showAlert } from '@/lib/dialogs';
 import { Lightbulb } from 'lucide-react-native';
 import { colors, radii, shadows, spacing } from '@/constants/theme';
 import { litHolds } from '@/lib/board/litHolds';
@@ -85,7 +86,7 @@ export function LightBoulderButton({
       store.setFollowing(true);
       showToast(`Shown on the board${missingSuffix(missing)}`);
     } catch (error) {
-      Alert.alert('Could not light the boulder', errorMessage(error));
+      showAlert('Could not light the boulder', errorMessage(error));
     } finally {
       setSending(false);
     }
@@ -106,7 +107,7 @@ export function LightBoulderButton({
     if (after.status === 'connected') {
       await send();
     } else if (after.status === 'error') {
-      Alert.alert('Could not reconnect', after.message);
+      showAlert('Could not reconnect', after.message);
     }
   }
 
@@ -123,17 +124,16 @@ export function LightBoulderButton({
     }
     const { lastBoard } = useBoardStore.getState();
     if (lastBoard) {
-      Alert.alert(
-        'Board disconnected',
-        'Someone else may be using it. Reconnect and show this boulder?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Show', onPress: () => void reconnectAndSend() },
-        ],
-      );
+      confirmAction({
+        title: 'Board disconnected',
+        message:
+          'Someone else may be using it. Reconnect and show this boulder?',
+        confirmText: 'Show',
+        onConfirm: () => void reconnectAndSend(),
+      });
       return;
     }
-    Alert.alert('No board connected', 'Connect to a board from Home first.');
+    showAlert('No board connected', 'Connect to a board from Home first.');
   }
 
   return (

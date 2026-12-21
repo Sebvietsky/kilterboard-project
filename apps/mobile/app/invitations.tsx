@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   Share,
@@ -10,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { confirmAction } from '@/lib/dialogs';
 import {
   useCreateInvitation,
   useInvitations,
@@ -73,14 +73,13 @@ export default function InvitationsScreen() {
   }
 
   function onRevoke(invitation: Invitation) {
-    Alert.alert('Revoke invitation?', invitation.email, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Revoke',
-        style: 'destructive',
-        onPress: () => revoke.mutate(invitation.id),
-      },
-    ]);
+    confirmAction({
+      title: 'Revoke invitation?',
+      message: invitation.email,
+      confirmText: 'Revoke',
+      destructive: true,
+      onConfirm: () => revoke.mutate(invitation.id),
+    });
   }
 
   return (
