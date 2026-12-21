@@ -6,8 +6,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import { confirmAction } from '@/lib/dialogs';
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { X } from 'lucide-react-native';
@@ -91,38 +91,32 @@ export default function PlaylistDetailScreen() {
   const actionError = removeBoulder.error ?? deletePlaylist.error;
 
   const confirmRemove = (item: PlaylistItem) => {
-    Alert.alert('Remove from playlist?', item.boulder.name, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () =>
-          removeBoulder.mutate({
-            playlistId,
-            boulderId: item.boulder.id,
-            angleDegrees: item.boulder.angleDegrees,
-            contains: true,
-          }),
-      },
-    ]);
+    confirmAction({
+      title: 'Remove from playlist?',
+      message: item.boulder.name,
+      confirmText: 'Remove',
+      destructive: true,
+      onConfirm: () =>
+        removeBoulder.mutate({
+          playlistId,
+          boulderId: item.boulder.id,
+          angleDegrees: item.boulder.angleDegrees,
+          contains: true,
+        }),
+    });
   };
 
   const confirmDelete = () => {
-    Alert.alert(
-      'Delete playlist?',
-      'The boulders stay in the app, only the playlist is deleted.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () =>
-            deletePlaylist.mutate(playlistId, {
-              onSuccess: () => router.back(),
-            }),
-        },
-      ],
-    );
+    confirmAction({
+      title: 'Delete playlist?',
+      message: 'The boulders stay in the app, only the playlist is deleted.',
+      confirmText: 'Delete',
+      destructive: true,
+      onConfirm: () =>
+        deletePlaylist.mutate(playlistId, {
+          onSuccess: () => router.back(),
+        }),
+    });
   };
 
   return (

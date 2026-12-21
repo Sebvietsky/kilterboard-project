@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { confirmAction } from '@/lib/dialogs';
 import { Stack, usePreventRemove, useRouter } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
 import { AnglePickerSheet } from '@/components/boulder/AnglePickerSheet';
@@ -209,17 +209,17 @@ function DraftForm({ initial }: { initial: Initial }) {
   const disablePrevention = usePreventRemove(
     dirty && !discarding,
     ({ repeat }) => {
-      Alert.alert('Discard changes?', 'Your unsaved changes will be lost.', [
-        { text: 'Keep editing', style: 'cancel' },
-        {
-          text: 'Discard',
-          style: 'destructive',
-          onPress: () => {
-            setDiscarding(true);
-            repeat();
-          },
+      confirmAction({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmText: 'Discard',
+        cancelText: 'Keep editing',
+        destructive: true,
+        onConfirm: () => {
+          setDiscarding(true);
+          repeat();
         },
-      ]);
+      });
     },
   );
 
@@ -265,55 +265,50 @@ function DraftForm({ initial }: { initial: Initial }) {
 
   function onDelete() {
     if (draftId === undefined || busy) return;
-    Alert.alert('Delete this draft?', 'This can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          remove
-            .mutateAsync(draftId)
-            .then(() => {
-              // Supprimé : plus rien à perdre en quittant l'écran.
-              disablePrevention();
-              showToast('Draft deleted');
-              router.back();
-            })
-            .catch(() => undefined);
-        },
+    confirmAction({
+      title: 'Delete this draft?',
+      message: 'This can’t be undone.',
+      confirmText: 'Delete',
+      destructive: true,
+      onConfirm: () => {
+        remove
+          .mutateAsync(draftId)
+          .then(() => {
+            // Supprimé : plus rien à perdre en quittant l'écran.
+            disablePrevention();
+            showToast('Draft deleted');
+            router.back();
+          })
+          .catch(() => undefined);
       },
-    ]);
+    });
   }
 
   function onPublish() {
     if (!publishable || !fields) return;
-    Alert.alert(
-      'Publish this boulder?',
-      'Everyone will see it, and its holds and grade can no longer change.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Publish',
-          onPress: () => {
-            // Enregistre d'abord ce qui ne l'est pas : on publie ce qui est
-            // affiché.
-            const id =
-              dirty || draftId === undefined
-                ? saveDraft(fields)
-                : Promise.resolve(draftId);
-            id.then((boulderId) => publish.mutateAsync(boulderId))
-              .then((published) => {
-                // Publié : plus rien à perdre, la sortie n'a pas à être
-                // bloquée, quel que soit l'état du dernier rendu.
-                disablePrevention();
-                showToast('Boulder published');
-                router.replace(boulderHref(published.id, angleDegrees));
-              })
-              .catch(() => undefined);
-          },
-        },
-      ],
-    );
+    confirmAction({
+      title: 'Publish this boulder?',
+      message:
+        'Everyone will see it, and its holds and grade can no longer change.',
+      confirmText: 'Publish',
+      onConfirm: () => {
+        // Enregistre d'abord ce qui ne l'est pas : on publie ce qui est
+        // affiché.
+        const id =
+          dirty || draftId === undefined
+            ? saveDraft(fields)
+            : Promise.resolve(draftId);
+        id.then((boulderId) => publish.mutateAsync(boulderId))
+          .then((published) => {
+            // Publié : plus rien à perdre, la sortie n'a pas à être
+            // bloquée, quel que soit l'état du dernier rendu.
+            disablePrevention();
+            showToast('Boulder published');
+            router.replace(boulderHref(published.id, angleDegrees));
+          })
+          .catch(() => undefined);
+      },
+    });
   }
 
   const error = remove.error ?? publish.error ?? save.error;
